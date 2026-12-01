@@ -37,23 +37,15 @@ The deployed `intro2society` script contains the main website UI and AI image/ch
 
 The source repository/build relationship for the deployed `intro2society` script has not yet been verified. Do not assume that the `agents-starter` or `workflowstartertemp` repository can safely reproduce or replace it.
 
-## Security observations
+## Security review status
 
-The deployed `workflowstartertemp` script includes:
-- same-origin checks when an Origin header is present
-- per-IP rate limits for code review, workflow writes, and WebSocket connections
-- JSON content-type and payload validation
-- a 30,000-character code-review input cap
-- sanitized upstream error responses
-- approval-event payload validation
-
-One remaining hardening gap: request-size checks rely partly on `Content-Length`. A missing or invalid header can bypass the early length check, and the request body is parsed before a streaming byte limit is enforced. This observation applies to the retrieved `workflowstartertemp` script; the `intro2society` Worker must be inspected independently before assuming the same or different behavior.
+A private security review of the separately uploaded Worker code is in progress. This documentation-only change intentionally does not publish implementation-level vulnerability details or modify deployed code.
 
 ## Required source-control follow-up
 
 1. Establish the authoritative source and build process for the deployed `intro2society` Worker.
 2. Reconcile the separately deployed `workflowstartertemp` code with maintainable source, or confirm that the separate Worker is intentionally retained.
-3. Add bounded streaming JSON readers and tests for missing, malformed, and oversized `Content-Length` headers before changing either live Worker.
+3. Complete the private security review and add request-validation tests before changing either live Worker.
 4. Build and test in an isolated preview/local environment.
 5. Compare the preview behavior and bindings with the live application before requesting production approval.
 
