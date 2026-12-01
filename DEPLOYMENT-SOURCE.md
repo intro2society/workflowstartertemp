@@ -1,31 +1,52 @@
-# Production Worker source status
+# Cloudflare Worker routing and source status
 
-Checked on 2026-11-14.
+Last verified: 2026-12-01. This file records read-only Cloudflare account inspection; no Worker configuration, secret, route, or deployment was changed.
 
-## Current state
+## Verified routing
 
-- Cloudflare Worker: `workflowstartertemp`
-- Custom domain: `biz.theintro2society.org`
-- Deployment method: direct Cloudflare API upload
-- Production module: a single uploaded `index.js` module
-- Bound resources: `DEEPSEEK_API_KEY` (secret), `MY_WORKFLOW`, and `WORKFLOW_STATUS` (Durable Object namespace)
-- The deployed application exposes a code-review endpoint at `/api/review`, workflow start/status/event endpoints, and a WebSocket status endpoint.
+The Cloudflare zone `theintro2society.org` currently routes:
 
-The tracked files in this repository currently describe a separate React/Vite Cloudflare Workflows starter demo. They do not reproduce the live production Worker bundle. The live application therefore does not yet have a reliable source-controlled build/deploy path.
+| Host/path | Worker |
+| --- | --- |
+| `theintro2society.org/*` | `intro2society` |
+| `biz.theintro2society.org/*` | `intro2society` |
+| `sci.theintro2society.org/*` | `intro2society` |
+| `flux-api.theintro2society.org/*` | `intro2society` |
+| `scraper.theintro2society.org/*` | `intro2society-service-hub` |
+| Probate, blackboard, and `/__hub/*` paths | `intro2society-service-hub` |
 
-## Live security changes
+The `workflowstartertemp` Worker is a separate script. Its `workers.dev` subdomain is enabled, but no custom-domain route for that script was found in the zone at the time of inspection. Therefore, the previous statement that `workflowstartertemp` directly served `biz.theintro2society.org` was incorrect.
 
-The production Worker was updated directly in Cloudflare on 2026-11-14 to:
+## Separate Worker: `workflowstartertemp`
 
-- enforce same-origin checks for write APIs and WebSocket connections when an Origin header is present
-- rate-limit code reviews to 10 requests per minute per IP, workflow writes to 20 per minute per IP, and WebSocket connections to 30 per minute per IP using the existing Durable Object namespace
-- validate JSON content types, payload shapes, and request sizes
-- cap code-review input at 30,000 characters
-- avoid returning internal upstream error details to browsers
-- validate the approval-event payload before sending it to a Workflow
+- Latest observed deployment: 2026-11-26
+- Deployment ID: `a4706ce8-58a0-412f-98f0-96c548480f41`
+- Active version: `7b93093a-1c7e-4bbd-9cb6-c3255f4db9b9`
+- Traffic on that deployment: 100%
+- Compatibility date: `2025-10-08`
+- Bindings: `DEEPSEEK_API_KEY` (secret; value not read), `INTRO2SOCIETY_HUB` (service), `MY_WORKFLOW` (Workflow), and `WORKFLOW_STATUS` (Durable Object namespace)
+- The uploaded script contains a code-review endpoint, workflow start/status/event endpoints, and a WebSocket status endpoint.
 
-These controls are present in the live Cloudflare Worker but are not represented by the template source in this repository.
+The tracked files in this repository still describe a React/Vite Workflows starter demo; they do not reproduce the deployed `workflowstartertemp` script. This repository is not a safe deployment source for that Worker.
+
+## Main website Worker: `intro2society`
+
+Cloudflare currently routes the main website, `biz`, `sci`, and `flux-api` hosts to the `intro2society` Worker. Its current bindings include the `agent-starter` service, Workers AI, a rate limiter, `ChatAgent` Durable Objects, the `DEEPSEEK_API_KEY` secret, `FLUX_CF_KV`, `INTRO2SOCIETY_HUB`, a Workflow binding, and `WORKFLOW_STATUS`.
+
+The deployed `intro2society` script contains the main website UI and AI image/chat/research/code-review functionality. Its AI Gateway configuration uses the Gateway ID `workflowstartertemp`; that is an AI Gateway identifier, not evidence that requests are routed to the separate Worker named `workflowstartertemp`.
+
+The source repository/build relationship for the deployed `intro2society` script has not yet been verified. Do not assume that the `agents-starter` or `workflowstartertemp` repository can safely reproduce or replace it.
+
+## Security review status
+
+A private security review of the separately uploaded Worker code is in progress. This documentation-only change intentionally does not publish implementation-level vulnerability details or modify deployed code.
 
 ## Required source-control follow-up
 
-Before changing or redeploying the live `workflowstartertemp` Worker from this repository, port the deployed code-review/workflow implementation into maintainable source files, add tests for its API protections, regenerate Worker types, and confirm the resulting build reproduces the current production behavior. Until then, treat this repository as a starter-template copy and do not use its deploy command against the production Worker.
+1. Establish the authoritative source and build process for the deployed `intro2society` Worker.
+2. Reconcile the separately deployed `workflowstartertemp` code with maintainable source, or confirm that the separate Worker is intentionally retained.
+3. Complete the private security review and add request-validation tests before changing either live Worker.
+4. Build and test in an isolated preview/local environment.
+5. Compare the preview behavior and bindings with the live application before requesting production approval.
+
+Until these steps are complete, treat this repository as a starter-template copy. Do not use its `npm run deploy` command against either production Worker.
