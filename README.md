@@ -1,6 +1,6 @@
 # Cloudflare Workflows Starter Template
 
-> **Production source warning:** The live Cloudflare Worker named `workflowstartertemp` (currently serving `biz.theintro2society.org`) is not currently built from this repository. The deployed Worker is a separately uploaded custom code-review/workflow application. The React/Vite files in this repository are a starter-template copy. Do not deploy this repository to the production Worker until the live implementation has been reconciled with the tracked source.
+> **Verified production-routing warning (2026-12-01):** Cloudflare currently routes `biz.theintro2society.org/*` to the Worker named `intro2society`, not `workflowstartertemp`. The separate `workflowstartertemp` Worker has its `workers.dev` subdomain enabled, but no custom-domain route was found for it in the zone. Both deployed Workers have code that is not reproduced by this repository's starter-template files. Do not deploy this repository to either Worker until the source mapping has been reconciled and reviewed.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/templates/tree/main/workflows-starter-template)
 
