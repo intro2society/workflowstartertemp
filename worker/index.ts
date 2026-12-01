@@ -1,3 +1,5 @@
+import { isApprovalPayload, readBoundedJson } from "./request";
+
 // Export the Workflow and Durable Object classes
 export { MyWorkflow } from "./workflow";
 export { WorkflowStatusDO } from "./durable-object";
@@ -71,11 +73,17 @@ export default {
 				);
 			}
 
+			const parsed = await readBoundedJson<unknown>(request, 8 * 1024);
+			if (!parsed.ok) return parsed.response;
+			if (!isApprovalPayload(parsed.value)) {
+				return Response.json(
+					{ error: "Invalid approval payload" },
+					{ status: 400 },
+				);
+			}
+
 			try {
-				const body = (await request.json()) as {
-					approved: boolean;
-					comment?: string;
-				};
+				const body = parsed.value;
 				const instance = await env.MY_WORKFLOW.get(instanceId);
 
 				await instance.sendEvent({
